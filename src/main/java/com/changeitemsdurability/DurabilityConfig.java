@@ -1,6 +1,6 @@
 package com.changeitemsdurability;
 
-import net.neoforged.fml.loading.FMLPaths;
+import net.minecraftforge.fml.loading.FMLPaths;
 import org.slf4j.Logger;
 
 import java.io.IOException;
@@ -10,20 +10,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Handles reading the changeitemsdurability.conf file.
- *
- * Format (compatible with original Forge mod):
- *
- *   items {
- *       "modid:item_name"=123
- *       ...
- *   }
- */
 public class DurabilityConfig {
 
     private static final Logger LOGGER = ChangeItemsDurability.LOGGER;
-
     private static final Map<String, Integer> DURABILITY_MAP = new HashMap<>();
     private static final String CONFIG_FILE_NAME = "changeitemsdurability.conf";
 
@@ -33,7 +22,6 @@ public class DurabilityConfig {
 
     public static void load() {
         Path configFile = FMLPaths.CONFIGDIR.get().resolve(CONFIG_FILE_NAME);
-
         LOGGER.info("[ChangeItemsDurability] Config path: {}", configFile);
 
         if (!Files.exists(configFile)) {
@@ -100,7 +88,6 @@ public class DurabilityConfig {
             String keyPart = line.substring(0, eqIndex).trim();
             String valuePart = line.substring(eqIndex + 1).trim();
 
-            // Strip surrounding quotes from key
             if (keyPart.startsWith("\"") && keyPart.endsWith("\"")) {
                 keyPart = keyPart.substring(1, keyPart.length() - 1);
             }
@@ -112,7 +99,6 @@ public class DurabilityConfig {
                     continue;
                 }
                 DURABILITY_MAP.put(keyPart, durability);
-                LOGGER.debug("[ChangeItemsDurability] Registered: {} -> {}", keyPart, durability);
             } catch (NumberFormatException e) {
                 LOGGER.warn("[ChangeItemsDurability] Could not parse value '{}' for item '{}'", valuePart, keyPart);
             }

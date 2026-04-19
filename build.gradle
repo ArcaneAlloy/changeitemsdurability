@@ -2,7 +2,7 @@ plugins {
     id 'java'
     id 'eclipse'
     id 'idea'
-    id 'net.neoforged.gradle.userdev' version '7.0.145'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
 }
 
 version = '1.0.0'
@@ -14,50 +14,60 @@ base {
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
+        languageVersion = JavaLanguageVersion.of(17)
     }
 }
 
-minecraft.accessTransformers.file rootProject.file('src/main/resources/META-INF/accesstransformer.cfg')
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
 
-runs {
-    configureEach {
-        systemProperty 'forge.logging.markers', 'REGISTRIES'
-        systemProperty 'forge.logging.console.level', 'debug'
-        modSource project.sourceSets.main
-    }
+    runs {
+        client {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            mods {
+                changeitemsdurability {
+                    source sourceSets.main
+                }
+            }
+        }
 
-    client {
-        systemProperty 'forge.enabledGameTestNamespaces', 'changeitemsdurability'
-    }
-
-    server {
-        systemProperty 'forge.enabledGameTestNamespaces', 'changeitemsdurability'
-        programArgument '--nogui'
+        server {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            mods {
+                changeitemsdurability {
+                    source sourceSets.main
+                }
+            }
+        }
     }
 }
 
 dependencies {
-    implementation "net.neoforged:neoforge:21.1.77"
+    minecraft 'net.minecraftforge:forge:1.20.1-47.3.0'
 }
 
 tasks.withType(ProcessResources).configureEach {
     var replaceProperties = [
-            minecraft_version      : '1.21.1',
-            minecraft_version_range: '[1.21.1,1.22)',
-            neo_version            : '21.1.77',
-            neo_version_range      : '[21.1,)',
-            loader_version_range   : '[4,)',
+            minecraft_version      : '1.20.1',
+            minecraft_version_range: '[1.20.1,1.21)',
+            forge_version          : '47.3.0',
+            forge_version_range    : '[47,)',
+            loader_version_range   : '[47,)',
             mod_id                 : 'changeitemsdurability',
             mod_name               : 'Change Items Durability',
             mod_license            : 'MIT',
             mod_version            : project.version,
-            mod_authors            : 'Port to NeoForge',
+            mod_authors            : 'Port to Forge',
             mod_description        : 'Allows changing item durability via config file'
     ]
     inputs.properties replaceProperties
 
-    filesMatching(['META-INF/neoforge.mods.toml']) {
+    filesMatching(['META-INF/mods.toml']) {
         expand replaceProperties
     }
 }
